@@ -34,6 +34,7 @@ const certicheckSiteLabels = {
     rnmc: 'Medidas Correctivas (RNMC)',
     judicial_police: 'Antecedentes Judiciales',
     comptroller: 'Antecedentes Fiscales',
+    comptroller_legal: 'Antecedentes fiscales (persona jurídica)',
     attorney_general: 'Antecedentes Disciplinarios',
 };
 

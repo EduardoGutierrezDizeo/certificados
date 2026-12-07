@@ -50,14 +50,19 @@ Los abogados en Colombia necesitan constantemente certificados de antecedentes p
 |-------|---------|--------------------|--------------------|
 | `rnmc` | RNMC (Red Nacional de Municipios y Contralorías) / Policía Nacional | Antecedentes judiciales | `page.pdf()` — captura renderizada del navegador |
 | `judicial_police` | Policía Judicial (DIJIN) | Antecedentes judiciales | `page.pdf()` + reCAPTCHA v2 |
-| `comptroller` | Contraloría General de la República | Antecedentes disciplinarios | Descarga de archivo nativo + reCAPTCHA v2 |
+| `comptroller` | Contraloría General de la República | Antecedentes fiscales | Descarga de archivo nativo + reCAPTCHA v2 |
+| `comptroller_legal` | Contraloría General de la República (persona jurídica) | Antecedentes fiscales | Descarga de archivo nativo + reCAPTCHA v2 (NIT de 10 dígitos) |
 | `attorney_general` | Procuraduría General de la República | Antecedentes disciplinarios | Descarga de archivo nativo + preguntas de verificación |
 
 ### Tipos de Documento Soportados
 - **CC** — Cédula de Ciudadanía (requiere `issuance_date`)
 - **CE** — Cédula de Extranjería
 - **PA** — Pasaporte
-- **NIT** — Número de Identificación Tributaria
+- **NIT** — Número de Identificación Tributaria (persona jurídica; 10 dígitos: 9 del NIT + dígito de verificación)
+
+El formulario permite elegir **Persona natural** (por defecto) o **Persona jurídica**. En modo jurídica
+se ocultan los campos de tipo de documento/fecha/nombre completo, el número es el NIT, la razón social
+es obligatoria y solo se ofrecen los sitios `comptroller_legal` y `attorney_general`.
 
 ---
 
@@ -376,8 +381,9 @@ Campos: `id`, `lawyer_id` (FK→users), `subject_id` (FK→subjects), `status` (
 - Mezcla → `partial`
 
 #### `certificate_requests`
-Campos: `id`, `consultation_request_id` (FK), `site` (enum: comptroller/judicial_police/rnmc/attorney_general), `status` (enum: pending/processing/success/failed), `error_message` (text|null), `pdf_path` (string|null), `duration_seconds` (int|null), `timestamps`.
+Campos: `id`, `consultation_request_id` (FK), `site` (enum: comptroller/judicial_police/rnmc/attorney_general/comptroller_legal), `status` (enum: pending/processing/success/failed), `error_message` (text|null), `pdf_path` (string|null), `duration_seconds` (int|null), `timestamps`.
 **Unique:** (consultation_request_id, site) — una solicitud por sitio por consulta.
+**Migración:** `comptroller_legal` se añadió al enum con `2026_12_06_000000_add_comptroller_legal_to_certificate_requests_site_enum.php` (aditiva).
 
 #### `subscription_plans`
 Campos: `id`, `name`, `price_in_cents` (int), `duration_months` (int), `description`, `is_active` (bool), `timestamps`.
@@ -407,7 +413,8 @@ Campos: `id`, `lawyer_id` (FK→users), `subject`, `description`, `category` (en
    ├─ Subject::firstOrCreate (datos de la persona)
    ├─ ConsultationRequest::create (status: pending)
    ├─ CertificateRequest::create × N (1 por sitio seleccionado)
-   │   └─ Site: comptroller, judicial_police, rnmc, attorney_general
+   │   └─ Site: comptroller, comptroller_legal, judicial_police, rnmc, attorney_general
+   │      (persona natural: 4 sitios históricos; persona jurídica: solo comptroller_legal + attorney_general)
    │
    └─ CertificateJobDispatcher::dispatchMultiple()
        └─ Para cada CertificateRequest:
@@ -836,6 +843,14 @@ async def crear_context_stealthed(playwright):
 - **Método PDF:** `expect_download()` — intercepta la descarga nativa del sitio
 - **Complejidad:** Media
 
+### Scraper: Contraloría persona jurídica (`sites/contraloria_juridica.py`)
+
+- **Portal:** Contraloría General de la República (consulta por NIT)
+- **CAPTCHA:** reCAPTCHA v2 (resuelto con captcha_solver)
+- **NIT:** `normalizar_nit()` deja solo dígitos y exige exactamente 10 (9 del NIT + dígito de verificación)
+- **Método PDF:** `expect_download()` + `download.save_as(pdf)`
+- **Complejidad:** Media
+
 ### Scraper: Procuraduría (`sites/procuraduria.py`)
 
 - **Portal:** Procuraduría General de la Nación
@@ -895,6 +910,7 @@ El `redis_semaphore.py` implementa un semáforo distribuido usando Redis:
 |-------|----------------|
 | `rnmc` | 4 |
 | `comptroller` | 2 |
+| `comptroller_legal` | 2 |
 | `judicial_police` | 2 |
 | `attorney_general` | 1 |
 
@@ -1136,6 +1152,7 @@ php artisan test --compact --filter=SingleSessionTest
 | **Feature/Admin** | Dashboard, Lawyers, ErrorReports, SubscriptionPlans | CRUD admin, métricas |
 | **Feature/Auth** | Login, Register, ForcePassword, SingleSession, Terms | Autenticación completa |
 | **Feature/Console** | CertificateStats, QueueStatus, CreateAdmin | Comandos Artisan |
+| **Feature/ConsultationRequests** | PersonaJuridicaTest | Persona jurídica/NIT y sitios permitidos |
 | **Unit** | CertificateSitePriority, SpanishLocale | Lógica de negocio |
 
 ### Tests Notables
@@ -1146,6 +1163,7 @@ php artisan test --compact --filter=SingleSessionTest
 - `SingleSessionTest` — Verifica el comportamiento de sesión única
 - `EnsureTermsAcceptedTest` — Verifica aceptación de términos
 - `SpanishEmailNotificationsTest` — Verifica que los emails están en español
+- `PersonaJuridicaTest` — Flujo de persona jurídica/NIT: payload encolado, validación, vistas y 422 JSON
 
 ### Tests del Worker Python
 
@@ -1157,6 +1175,8 @@ python -m pytest tests/
 - `test_worker.py` — Concurrencia, DRY_RUN, requeue en shutdown
 - `test_redis_semaphore.py` — Semáforo distribuido con multiprocesamiento
 - `test_autoscaler.py` — Lógica de escalado con mocks
+- `test_pgn_resolver.py` — Resolución de preguntas de verificación de Procuraduría
+- `test_comptroller_legal.py` — Contraloría persona jurídica: normalización/validación de NIT y flujo de descarga
 
 ---
 

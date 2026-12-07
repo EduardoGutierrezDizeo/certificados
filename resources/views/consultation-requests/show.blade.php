@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-serif text-2xl text-ink-700">
-            {{ $consultationRequest->subject->full_name ?? 'Consulta #' . $consultationRequest->id }}
+            {{ $consultationRequest->subject->full_name ?: ($consultationRequest->subject->company_name ?: 'Consulta #' . $consultationRequest->id) }}
         </h2>
         <p class="text-sm text-carbon/60 mt-1 font-mono">
             {{ $consultationRequest->subject->document_type }} {{ $consultationRequest->subject->document_number }}
@@ -171,6 +171,7 @@
                         rnmc: 'Medidas Correctivas (RNMC)',
                         judicial_police: 'Antecedentes Judiciales',
                         comptroller: 'Antecedentes Fiscales',
+                        comptroller_legal: 'Antecedentes fiscales (persona jurídica)',
                         attorney_general: 'Antecedentes Disciplinarios',
                     };
                     return labels[site] ?? site;

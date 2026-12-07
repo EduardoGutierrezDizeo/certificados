@@ -41,7 +41,9 @@ class ConsultationRequestController extends Controller
             $toDelete = $storageService->oldestCertificatesToFree($request->user(), $n);
         }
 
-        $consultationRequest = DB::transaction(function () use ($validated, $dispatcher, $storageService, $toDelete) {
+        $isJuridica = ($validated['person_type'] ?? 'natural') === 'juridica';
+
+        $consultationRequest = DB::transaction(function () use ($validated, $dispatcher, $storageService, $toDelete, $isJuridica) {
             if ($toDelete->isNotEmpty()) {
                 $storageService->freeCertificates($toDelete);
             }
@@ -52,20 +54,28 @@ class ConsultationRequestController extends Controller
                     'document_number' => $validated['document_number'],
                 ],
                 [
-                    'full_name' => $validated['full_name'] ?? null,
+                    'full_name' => $isJuridica ? null : ($validated['full_name'] ?? null),
                     'company_name' => $validated['company_name'] ?? null,
-                    'issuance_date' => isset($validated['issuance_date'])
-                        ? Carbon::createFromFormat('Y-m-d', $validated['issuance_date'])
-                        : null,
+                    'issuance_date' => $isJuridica || ! isset($validated['issuance_date'])
+                        ? null
+                        : Carbon::createFromFormat('Y-m-d', $validated['issuance_date']),
                 ]
             );
 
-            $subject->fill(array_filter([
-                'full_name' => $subject->full_name ?? ($validated['full_name'] ?? null),
-                'issuance_date' => $subject->issuance_date ?? (isset($validated['issuance_date'])
-                    ? Carbon::createFromFormat('Y-m-d', $validated['issuance_date'])
-                    : null),
-            ]))->save();
+            if ($isJuridica) {
+                $subject->fill([
+                    'full_name' => null,
+                    'company_name' => $validated['company_name'],
+                    'issuance_date' => null,
+                ])->save();
+            } else {
+                $subject->fill(array_filter([
+                    'full_name' => $subject->full_name ?? ($validated['full_name'] ?? null),
+                    'issuance_date' => $subject->issuance_date ?? (isset($validated['issuance_date'])
+                        ? Carbon::createFromFormat('Y-m-d', $validated['issuance_date'])
+                        : null),
+                ]))->save();
+            }
 
             $consultationRequest = ConsultationRequest::create([
                 'subject_id' => $subject->id,
@@ -139,6 +149,7 @@ class ConsultationRequestController extends Controller
             'rnmc' => 'RNMC',
             'judicial_police' => 'Antecedentes Judiciales',
             'comptroller' => 'Contraloria',
+            'comptroller_legal' => 'Contraloria Juridica',
             'attorney_general' => 'Procuraduria',
         ];
 
@@ -337,6 +348,7 @@ class ConsultationRequestController extends Controller
             'rnmc' => 'RNMC',
             'judicial_police' => 'Antecedentes Judiciales',
             'comptroller' => 'Contraloria',
+            'comptroller_legal' => 'Contraloria Juridica',
             'attorney_general' => 'Procuraduria',
         ];
 

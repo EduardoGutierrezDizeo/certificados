@@ -55,7 +55,7 @@
                         @foreach ($consultationRequests as $cr)
                             <tr x-data="{ status: '{{ $cr->status }}' }" data-cr-id="{{ $cr->id }}">
                                 <td class="px-5 py-3.5 text-carbon">
-                                    {{ $cr->subject->full_name ?? '—' }}
+                                    {{ $cr->subject->full_name ?: ($cr->subject->company_name ?: '—') }}
                                 </td>
                                 <td class="px-5 py-3.5 font-mono text-carbon/70">
                                     {{ $cr->subject->document_type }} {{ $cr->subject->document_number }}

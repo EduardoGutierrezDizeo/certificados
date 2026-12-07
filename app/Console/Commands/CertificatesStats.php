@@ -15,12 +15,13 @@ class CertificatesStats extends Command
         'rnmc' => 'RNMC',
         'judicial_police' => 'Policía Judicial',
         'comptroller' => 'Contraloría',
+        'comptroller_legal' => 'Antecedentes fiscales (persona jurídica)',
         'attorney_general' => 'Procuraduría',
     ];
 
     public function handle(): int
     {
-        $sites = ['rnmc', 'judicial_police', 'comptroller', 'attorney_general'];
+        $sites = ['rnmc', 'judicial_police', 'comptroller', 'comptroller_legal', 'attorney_general'];
 
         $rows = [];
 

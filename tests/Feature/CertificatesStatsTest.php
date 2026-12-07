@@ -66,6 +66,7 @@ it('shows stats table with correct averages', function (): void {
                 ['Contraloría', 1, '40.0s', '40s', '40s'],
                 ['RNMC', 3, '20.0s', '10s', '30s'],
                 ['Policía Judicial', 2, '10.0s', '5s', '15s'],
+                ['Antecedentes fiscales (persona jurídica)', 0, '—', '—', '—'],
                 ['Procuraduría', 0, '—', '—', '—'],
             ]
         );
@@ -79,6 +80,7 @@ it('shows no-data sites when all sites are empty', function (): void {
                 ['RNMC', 0, '—', '—', '—'],
                 ['Policía Judicial', 0, '—', '—', '—'],
                 ['Contraloría', 0, '—', '—', '—'],
+                ['Antecedentes fiscales (persona jurídica)', 0, '—', '—', '—'],
                 ['Procuraduría', 0, '—', '—', '—'],
             ]
         );
@@ -108,6 +110,7 @@ it('ignores failed and null-duration records', function (): void {
                 ['RNMC', 0, '—', '—', '—'],
                 ['Policía Judicial', 0, '—', '—', '—'],
                 ['Contraloría', 0, '—', '—', '—'],
+                ['Antecedentes fiscales (persona jurídica)', 0, '—', '—', '—'],
                 ['Procuraduría', 0, '—', '—', '—'],
             ]
         );

@@ -49,6 +49,7 @@
                 'rnmc' => 'RNMC',
                 'judicial_police' => 'Antecedentes Judiciales',
                 'comptroller' => 'Contraloría',
+                'comptroller_legal' => 'Antecedentes fiscales',
                 'attorney_general' => 'Procuraduría',
             ];
         @endphp
@@ -83,7 +84,7 @@
                                         {{ $consultation->created_at->format('d/m/Y H:i') }}
                                     </td>
                                     <td class="px-5 py-3.5">
-                                        <p class="text-carbon">{{ $consultation->subject->full_name ?? '—' }}</p>
+                                        <p class="text-carbon">{{ $consultation->subject->full_name ?: ($consultation->subject->company_name ?: '—') }}</p>
                                         <p class="text-xs font-mono text-carbon/50">
                                             {{ $consultation->subject->document_type }} {{ $consultation->subject->document_number }}
                                         </p>
@@ -172,7 +173,7 @@
                                             {{ $certificate->created_at->format('d/m/Y H:i') }}
                                         </td>
                                         <td class="px-5 py-3.5">
-                                            <p class="text-carbon">{{ $certificate->consultationRequest->subject->full_name ?? '—' }}</p>
+                                            <p class="text-carbon">{{ $certificate->consultationRequest->subject->full_name ?: ($certificate->consultationRequest->subject->company_name ?: '—') }}</p>
                                             <p class="text-xs font-mono text-carbon/50">
                                                 {{ $certificate->consultationRequest->subject->document_type }} {{ $certificate->consultationRequest->subject->document_number }}
                                             </p>

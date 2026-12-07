@@ -49,6 +49,7 @@ it('uses fallback durations when no historical data exists', function (): void {
     expect($durations)->toBe([
         'attorney_general' => 30.0,
         'judicial_police' => 18.0,
+        'comptroller_legal' => 16.0,
         'comptroller' => 15.0,
         'rnmc' => 7.0,
     ]);
@@ -101,9 +102,9 @@ it('mixes real averages and fallbacks correctly', function (): void {
 
 it('sorts sites from slowest to fastest', function (): void {
     $service = new CertificateSitePriorityService;
-    $sorted = $service->getSitesSortedByDuration(['rnmc', 'comptroller', 'judicial_police', 'attorney_general']);
+    $sorted = $service->getSitesSortedByDuration(['rnmc', 'comptroller', 'judicial_police', 'comptroller_legal', 'attorney_general']);
 
-    expect($sorted)->toBe(['attorney_general', 'judicial_police', 'comptroller', 'rnmc']);
+    expect($sorted)->toBe(['attorney_general', 'judicial_police', 'comptroller_legal', 'comptroller', 'rnmc']);
 });
 
 it('sorts sites using real averages when available', function (): void {

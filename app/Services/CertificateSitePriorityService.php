@@ -17,14 +17,16 @@ class CertificateSitePriorityService
      * Fallback durations (seconds) ordered from slowest to fastest.
      *
      * Ordered by observed complexity in the scrapers:
-     * 1. attorney_general  — iframe navigation + verification question loop (up to 8 retries) + multi-strategy PDF download
-     * 2. judicial_police   — reCAPTCHA v2 + terms acceptance step + extra navigation
-     * 3. comptroller       — reCAPTCHA v2 + single download
-     * 4. rnmc              — no CAPTCHA, no questions, just form → PDF
+     * 1. attorney_general    — iframe navigation + verification question loop (up to 8 retries) + multi-strategy PDF download
+     * 2. judicial_police     — reCAPTCHA v2 + terms acceptance step + extra navigation
+     * 3. comptroller_legal   — reCAPTCHA v2 + NIT validation + single download
+     * 4. comptroller         — reCAPTCHA v2 + single download
+     * 5. rnmc                — no CAPTCHA, no questions, just form → PDF
      */
     private const FALLBACK_DURATIONS = [
         'attorney_general' => 30,
         'judicial_police' => 18,
+        'comptroller_legal' => 16,
         'comptroller' => 15,
         'rnmc' => 7,
     ];

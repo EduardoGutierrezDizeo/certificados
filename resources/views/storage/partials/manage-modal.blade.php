@@ -142,7 +142,7 @@
                                 <tr>
                                     <td class="px-5 py-3.5 text-carbon/60" x-text="formatDate(row.created_at)"></td>
                                     <td class="px-5 py-3.5">
-                                        <p class="text-carbon" x-text="row.subject?.full_name ?? '—'"></p>
+                                        <p class="text-carbon" x-text="row.subject?.full_name || row.subject?.company_name || '—'"></p>
                                         <p class="text-xs font-mono text-carbon/50"
                                             x-text="row.subject ? `${row.subject.document_type} ${row.subject.document_number}` : ''"></p>
                                     </td>
@@ -204,7 +204,7 @@
                                     </td>
                                     <td class="px-5 py-3.5 text-carbon/60" x-text="formatDate(row.created_at)"></td>
                                     <td class="px-5 py-3.5">
-                                        <p class="text-carbon" x-text="row.consultation_request?.subject?.full_name ?? '—'"></p>
+                                        <p class="text-carbon" x-text="row.consultation_request?.subject?.full_name || row.consultation_request?.subject?.company_name || '—'"></p>
                                         <p class="text-xs font-mono text-carbon/50"
                                             x-text="row.consultation_request?.subject ? `${row.consultation_request.subject.document_type} ${row.consultation_request.subject.document_number}` : ''"></p>
                                     </td>
