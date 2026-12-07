@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 import config
 from redis_semaphore import DistributedSemaphore
-from sites import rnmc, policia_judicial, contraloria, procuraduria
+from sites import rnmc, policia_judicial, contraloria, contraloria_juridica, procuraduria
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("certifcheck-worker")
@@ -29,6 +29,7 @@ SITE_HANDLERS = {
     "rnmc": rnmc.consultar,
     "judicial_police": policia_judicial.consultar,
     "comptroller": contraloria.consultar,
+    "comptroller_legal": contraloria_juridica.consultar,
     "attorney_general": procuraduria.consultar,
 }
 

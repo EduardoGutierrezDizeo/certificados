@@ -2,7 +2,7 @@
 
 Worker en Python que consume los certificados encolados en Redis
 (`certificate_jobs`) y los resuelve contra los portales externos (RNMC,
-Contraloría, Policía Judicial y Procuraduría) usando Playwright/Chromium.
+Contraloría (persona natural y jurídica), Policía Judicial y Procuraduría) usando Playwright/Chromium.
 Luego reporta el resultado (éxito con PDF, o error) de vuelta a la API interna
 de Laravel.
 
@@ -22,6 +22,7 @@ en `docker-compose.yml`.
 | `WORKER_POOL_SIZE`             | Tamaño del pool de hilos del worker                     | `10`                   |
 | `MAX_CONCURRENCY_RNMC`         | Máx. trabajos concurrentes para el sitio RNMC           | `4`                    |
 | `MAX_CONCURRENCY_CONTRALORIA`  | Máx. trabajos concurrentes para Contraloría             | `2`                    |
+| `MAX_CONCURRENCY_COMPTROLLER_LEGAL` | Máx. trabajos concurrentes para Contraloría (persona jurídica) | `2`                    |
 | `MAX_CONCURRENCY_POLICIA_JUDICIAL` | Máx. trabajos concurrentes para Policía Judicial    | `2`                    |
 | `MAX_CONCURRENCY_PROCURADURIA` | Máx. trabajos concurrentes para Procuraduría            | `1`                    |
 | `SHUTDOWN_WAIT_SECONDS`        | Segundos a esperar por jobs en curso al recibir SIGTERM | `60`                   |
@@ -166,6 +167,12 @@ Tests unitarios del worker (concurrencia por sitio) con pytest:
 
 ```bash
 python -m pytest test_worker.py -v
+```
+
+Tests específicos de Contraloría persona jurídica (normalización y validación del NIT):
+
+```bash
+python -m pytest test_comptroller_legal.py -v
 ```
 
 Tests de la lógica de decisión del autoescalador (con el cliente Docker

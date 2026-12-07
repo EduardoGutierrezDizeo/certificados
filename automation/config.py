@@ -30,6 +30,7 @@ WORKER_POOL_SIZE = int(os.getenv("WORKER_POOL_SIZE", 10))
 SITE_CONCURRENCY = {
     "rnmc": int(os.getenv("MAX_CONCURRENCY_RNMC", 4)),
     "comptroller": int(os.getenv("MAX_CONCURRENCY_CONTRALORIA", 2)),
+    "comptroller_legal": int(os.getenv("MAX_CONCURRENCY_COMPTROLLER_LEGAL", 2)),
     "judicial_police": int(os.getenv("MAX_CONCURRENCY_POLICIA_JUDICIAL", 2)),
     "attorney_general": int(os.getenv("MAX_CONCURRENCY_PROCURADURIA", 1)),
 }

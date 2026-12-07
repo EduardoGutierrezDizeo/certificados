@@ -15,7 +15,7 @@ import worker
 # Los tests usan el mismo Redis real (certicheck-redis) que el worker en
 # producción, pero siempre limpian sus claves del semáforo antes y después.
 TEST_REDIS = redis.Redis(host="127.0.0.1", port=6379, decode_responses=True)
-SITES = ["rnmc", "comptroller", "judicial_police", "attorney_general"]
+SITES = ["rnmc", "comptroller", "comptroller_legal", "judicial_police", "attorney_general"]
 
 
 @pytest.fixture(autouse=True)
