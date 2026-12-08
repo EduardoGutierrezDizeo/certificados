@@ -69,12 +69,17 @@ class ConsultationRequestController extends Controller
                     'issuance_date' => null,
                 ])->save();
             } else {
-                $subject->fill(array_filter([
-                    'full_name' => $subject->full_name ?? ($validated['full_name'] ?? null),
-                    'issuance_date' => $subject->issuance_date ?? (isset($validated['issuance_date'])
+                // Los datos del formulario son la fuente de verdad: si el abogado
+                // corrige la fecha de expedición (o el nombre) al generar una nueva
+                // consulta para el mismo documento, el Subject debe actualizarse.
+                // Antes se conservaba el valor viejo por el `??`, así que el worker
+                // seguía consultando el RNMC con la fecha de la consulta anterior.
+                $subject->fill([
+                    'full_name' => $validated['full_name'] ?? $subject->full_name,
+                    'issuance_date' => isset($validated['issuance_date'])
                         ? Carbon::createFromFormat('Y-m-d', $validated['issuance_date'])
-                        : null),
-                ]))->save();
+                        : $subject->issuance_date,
+                ])->save();
             }
 
             $consultationRequest = ConsultationRequest::create([
