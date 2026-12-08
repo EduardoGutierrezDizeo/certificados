@@ -331,6 +331,21 @@ class ConsultationRequestController extends Controller
         ];
     }
 
+    private function buildZipFileName(Subject $subject): string
+    {
+        $companyName = trim((string) $subject->company_name);
+
+        $baseName = $companyName !== ''
+            ? "{$companyName} - {$subject->document_number}"
+            : $subject->document_number;
+
+        // Caracteres no válidos en nombres de archivo (Windows y la mayoría de sistemas).
+        $baseName = preg_replace('/[<>:"\/\\\\|?*\x00-\x1F]/u', '', $baseName) ?? $baseName;
+        $baseName = trim(preg_replace('/\s+/u', ' ', $baseName) ?? $baseName);
+
+        return "{$baseName}.zip";
+    }
+
     public function downloadZip(ConsultationRequest $consultationRequest)
     {
         $perteneceAlAbogado = $consultationRequest->lawyer_id === auth()->id();
@@ -352,8 +367,7 @@ class ConsultationRequestController extends Controller
             'attorney_general' => 'Procuraduria',
         ];
 
-        $numeroDocumento = $consultationRequest->subject->document_number;
-        $zipFileName = "{$numeroDocumento}.zip";
+        $zipFileName = $this->buildZipFileName($consultationRequest->subject);
 
         $tmpPath = tempnam(sys_get_temp_dir(), 'certicomp');
 

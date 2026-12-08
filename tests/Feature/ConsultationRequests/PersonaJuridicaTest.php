@@ -315,7 +315,7 @@ it('downloads a zip with the comptroller_legal certificate using the expected in
     $response = $this->get(route('consultation-requests.download-zip', $consultation));
 
     $response->assertOk()
-        ->assertDownload('9001234567.zip');
+        ->assertDownload('ACME S.A.S. - 9001234567.zip');
 
     $zipPath = $response->baseResponse->getFile()->getPathname();
 
